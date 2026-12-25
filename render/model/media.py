@@ -17,6 +17,7 @@ def opened_(f):
     for fl in range(1,13):
         for fr in opened(f,fl,(440,630,1005,1095)):
             src=LR+fr['out'].replace('out/','',1);o=f"open/{f}/{fl:02d}-{fr['m']}.webp"
+            if fr['m']==440 and not os.path.exists(src+'.png'): src=LR+f'lift/{f}/{fl:02d}/10'   # the lift film ends on this very view
             if os.path.exists(src+'.png') and not os.path.exists(PUB+o): im,_,_=load(src);save(o,finish(im,None,fr,fr['m']),82)
 def keyed(keys,g,ts,W,H,m,p,back=True,last=None):
     fr_=[];T=[k['t'] for k in keys]
