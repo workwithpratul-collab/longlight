@@ -580,7 +580,7 @@ body.within {
 @media (max-width: 58rem) {
   .rail {
     top: auto;
-    bottom: 15.5rem;
+    bottom: 18rem;
     translate: none;
     right: 0.5rem;
   }
@@ -591,7 +591,11 @@ body.within {
     text-align: center;
   }
   .rail span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .ask {
     inset: auto 0 4rem;
@@ -639,7 +643,8 @@ body.within {
   .stage[data-view="inside"] .panel {
     inset: auto 0 4rem;
     width: auto;
-    max-height: 44%;
+    /* Low enough to leave the whole opened floor in view. */
+    max-height: max(36%, 17.5rem);
     padding: 1rem var(--edge) 1.25rem;
     border-radius: 0;
   }

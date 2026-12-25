@@ -879,6 +879,10 @@ for fr in json.load(open(A['jobs'])):
     if fr.get('pano'):
         cam.type='PANO';p_=cam if hasattr(cam,'panorama_type') else cam.cycles;p_.panorama_type='EQUIRECTANGULAR'
     else: cam.type='PERSP';cam.lens=fr['lens'];cam.shift_x=fr.get('shx',0);cam.shift_y=fr.get('shy',0)
+    r_=sc.render;b_=fr.get('border');r_.use_border=bool(b_);r_.use_crop_to_border=False
+    if b_: r_.border_min_x,r_.border_max_x,r_.border_min_y,r_.border_max_y=b_
+    if fr.get('clearglass'):   # window glass reflects gently at every angle, also when seen from the room side
+        for t_,f_ in [(M[k].node_tree,q) for k in('glassh','rail') for q in M[k].node_tree.nodes if q.type=='FRESNEL' and not q.inputs[0].is_linked]: g_=t_.nodes.new('ShaderNodeNewGeometry');k_=t_.nodes.new('ShaderNodeMath');k_.operation='MULTIPLY_ADD';k_.inputs[1].default_value=-.83333;k_.inputs[2].default_value=1.5;t_.links.new(g_.outputs['Backfacing'],k_.inputs[0]);t_.links.new(k_.outputs[0],f_.inputs[0])
     vl.pass_alpha_threshold=.5 if fr.get('pano') else 0;cy.samples=fr.get('spp',32);cy.adaptive_threshold=fr.get('noise',.03);cy.max_bounces=10 if ins else 7;cy.diffuse_bounces=6 if ins else 3;cy.glossy_bounces=4;bpy.ops.render.render();im=bpy.data.images['Render Result']
     if fr.get('depth'): st.media_type='MULTI_LAYER_IMAGE';st.file_format='OPEN_EXR_MULTILAYER';st.exr_codec='DWAA';st.color_depth='16';im.save_render(out+'.exr',scene=sc)
     st.media_type='IMAGE';st.file_format='PNG';st.color_mode='RGBA';st.color_depth='8';im.save_render(out+'.tmp.png',scene=sc);os.replace(out+'.tmp.png',out+'.png');print('FRAME',fr['out'],round(time.time()-t0,1),flush=True)

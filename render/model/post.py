@@ -25,7 +25,8 @@ def lerp(a,b,t): return a+(b-a)*t
 def params(m):
     k=sorted(SKY);m=min(max(m,k[0]),k[-1]);i=max(j for j in range(len(k)) if k[j]<=m);j=min(i+1,len(k)-1);t=0 if i==j else(m-k[i])/(k[j]-k[i]);A,B=SKY[k[i]],SKY[k[j]];sa,sb=SUNP[k[i]],SUNP[k[j]]
     return np.array(A[0],f32)*(1-t)+np.array(B[0],f32)*t,lerp(A[1],B[1],t),np.array(A[2],f32)*(1-t)+np.array(B[2],f32)*t,lerp(A[3],B[3],t),lerp(sa[0],sb[0],t),lerp(sa[1],sb[1],t)
-def sky(d,m,clouds=1.):
+def _tile(q,on): q=np.mod(q,2) if on else np.mod(q,1);return ((1-np.abs(1-q)) if on else q)*1535   # mirrored tiles have no visible joins
+def sky(d,m,clouds=1.,round_=False):
     """Screen colour (B,G,R float) of the sky for unit directions d=(x,y,z)."""
     C,_,G,gk,sa,sz=params(m);x,y,z=[q.astype(f32) for q in d];el=np.degrees(np.arcsin(np.clip(z,-1,1)));e=np.maximum(el,0);out=np.empty(el.shape+(3,),f32)
     st=(0,6,20,50)
@@ -34,8 +35,8 @@ def sky(d,m,clouds=1.):
     g=gk*(np.exp(-(ang/30)**1.2)*.8)*np.exp(-e/26);g=g[...,None];out=out*(1-g)+G[::-1]*g
     if sa>-1.2: disc=np.exp(-(ang/2.2)**2)*(1.0 if sa<20 else .8)+.45*np.exp(-ang/6);disc=np.clip(disc,0,1)[...,None];out=out*(1-disc)+np.array([228,246,255],f32)*disc
     if clouds>0:   # high thin cloud on a flat layer, so it stretches properly towards the horizon
-        t=1/np.maximum(z,.035);u=((x*t*.052+.31)%1)*1535;v=((y*t*.052+.17)%1)*1535
-        c=cv2.remap(CIR,u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP);q=cv2.remap(CIR2,((x*t*.021+.6)%1*1535).astype(f32),((y*t*.021+.2)%1*1535).astype(f32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
+        t=1/np.maximum(z,.035);u=_tile(x*t*.052+.31,round_).astype(f32);v=_tile(y*t*.052+.17,round_).astype(f32)
+        c=cv2.remap(CIR,u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP);q=cv2.remap(CIR2,_tile(x*t*.021+.6,round_).astype(f32),_tile(y*t*.021+.2,round_).astype(f32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
         c=np.clip((c+.75*q-.35)/2.3,0,1)**1.35*np.clip((el-2.2)/9,0,1)*np.clip(1.25-el/80,0,1)*.85*clouds
         lit=np.array([236,242,247],f32) if sa>15 else np.array([190,220,250],f32)*np.clip((sa+14)/16,.18,1)
         if sa<=15: lit=lit*(1-.0)+G[::-1]*0
@@ -64,7 +65,7 @@ def haze_col(fr,m,D): return None
 def finish(im,z,fr,m,fog=1.,clouds=1.,do_grade=True,ix=None):
     """im: straight-alpha BGRA uint8 as saved by Blender."""
     H,W=im.shape[:2]
-    d,n=dirs(fr,W,H);S=sky(d,m,clouds);al=im[...,3:].astype(f32)/255;o=im[...,:3].astype(f32)
+    d,n=dirs(fr,W,H);S=sky(d,m,clouds,bool(fr.get('pano')));al=im[...,3:].astype(f32)/255;o=im[...,:3].astype(f32)
     if z is not None and fog>0:
         hd=[d[0],d[1],np.full_like(d[2],.03)];HZ=sky(hd,m,0);dist=z if n is None else z*n
         if ix is not None: g=(ix>1.5)&(z<22);gd=np.where(d[2]<-1e-3,fr['cam'][2]/np.maximum(-d[2],1e-3),0);dist=np.where(g,np.maximum(dist,np.minimum(gd,60000)),dist)
