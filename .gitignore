@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env*
+.claude/settings.local.json
+CLAUDE.local.md
+# Large working files from image and video tools. Only finished media goes in public/.
+media-raw/
+# Private notes on other studios' work. Kept on the laptop, not published.
+references/

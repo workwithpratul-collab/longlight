@@ -1,0 +1,16 @@
+/* Blue Hour Mineral. Clear blue is only for what is chosen, or the one main
+   action. The rest stays out of the way of the pictures. */
+:root {
+  --pale: #f1f5f7;
+  --ink: #20333e;
+  --steel: #456778;
+  --clear: #0876b9;
+  --soft: #aabcc6;
+  --font: "IBM Plex Sans", system-ui, sans-serif;
+  --step-0: 1.0625rem;
+  --step-1: clamp(1.25rem, 1.12rem + 0.55vw, 1.5rem);
+  --step-2: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
+  --step-3: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem);
+  --edge: clamp(1.125rem, 3.2vw, 3.25rem);
+  --gap: clamp(3.5rem, 8vw, 7rem);
+}
