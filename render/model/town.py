@@ -871,9 +871,12 @@ for lk in('AgX - Medium High Contrast','Medium High Contrast'):
 sc.render.use_persistent_data=True;vl=sc.view_layers[0];vl.use_pass_z=True;vl.use_pass_object_index=True;st=sc.render.image_settings
 print('BUILT',round(time.time()-T00,1),'s',sum(len(x.data.polygons) for x in col.objects if x.type=='MESH' and x.name.count('_')) ,flush=True)
 base=os.path.dirname(os.path.abspath(A['jobs']))
+def stopped():   # a file named STOP that says "stop" pauses the work after the current picture
+    p=os.path.join(HERE,'STOP')
+    return os.path.exists(p) and open(p).read().strip()=='stop'
 for fr in json.load(open(A['jobs'])):
     out=fr['out'] if os.path.isabs(fr['out']) else os.path.join(base,fr['out'])
-    if os.path.exists(out+'.png') or os.path.exists(os.path.join(HERE,'STOP')): continue
+    if os.path.exists(out+'.png') or stopped(): continue
     os.makedirs(os.path.dirname(out),exist_ok=True);t0=time.time();ins=bool(fr.get('inside'));state(fr.get('fl',0),fr.get('lift',0));hour(fr['m'],fr.get('ev'),ins)
     co.location=fr['cam'];co.rotation_euler=(Vector(fr['at'])-Vector(fr['cam'])).to_track_quat('-Z','Y').to_euler();sc.render.resolution_x,sc.render.resolution_y=fr['w'],fr['h']
     if fr.get('pano'):
