@@ -1,5 +1,5 @@
 // The tower's measurements, shared with the 3D model in render/model.
-import { floorLevel, overFloor, project } from "./camera.js";
+import { floorLevel, project } from "./camera.js";
 
 const T = { x0: 8, x1: 40, y0: 10, y1: 30, base: 0.6, floor: 3.3, lobby: 1.4 };
 const OUT = 2; // how far the balconies stand out
@@ -13,40 +13,62 @@ export const heights = (floor) => [
   T.base + floor * T.floor + T.lobby,
 ];
 
-/** @param {number} a @param {number} b @param {number} z0 @param {number} z1 @returns {V3[]} */
-const south = (a, b, z0, z1) => [[a, T.y0 - OUT, z0], [b, T.y0 - OUT, z0], [b, T.y0 - OUT, z1], [a, T.y0 - OUT, z1]]; // prettier-ignore
-/** @param {number} a @param {number} b @param {number} z0 @param {number} z1 @returns {V3[]} */
-const west = (a, b, z0, z1) => [[T.x0 - OUT, a, z0], [T.x0 - OUT, b, z0], [T.x0 - OUT, b, z1], [T.x0 - OUT, a, z1]]; // prettier-ignore
-
-/** @param {number} floor The lobby and garden trees hide the foot of the first floor. */
-const span = (floor) => {
-  const [z0, z1] = heights(floor);
-  return /** @type {[number, number]} */ ([z0 < 1 ? 2.6 : z0, z1]);
+const [WEST, EAST, SOUTH, NORTH] = [T.x0 - OUT, T.x1 + OUT, T.y0 - OUT, T.y1 + OUT];
+/** The four sides: which way each looks, and a strip of it between two heights. */
+const SIDES = {
+  south: { out: [0, -1], a: WEST, b: EAST, at: (/** @type {number} */ t) => [t, SOUTH] },
+  north: { out: [0, 1], a: WEST, b: EAST, at: (/** @type {number} */ t) => [t, NORTH] },
+  west: { out: [-1, 0], a: SOUTH, b: NORTH, at: (/** @type {number} */ t) => [WEST, t] },
+  east: { out: [1, 0], a: SOUTH, b: NORTH, at: (/** @type {number} */ t) => [EAST, t] },
 };
+/** @typedef {keyof typeof SIDES} Side */
+
+/** @param {Side} side @param {number} a @param {number} b @param {number} z0 @param {number} z1 @returns {V3[]} */
+const strip = (side, a, b, z0, z1) =>
+  /** @type {[number, number][]} */ ([[a, z0], [b, z0], [b, z1], [a, z1]]).map(([t, z]) => /** @type {V3} */ ([...SIDES[side].at(t), z])); // prettier-ignore
+
+/** The sides a camera can see. @param {import("./camera.js").Camera} camera @returns {Side[]} */
+export const facing = (camera) =>
+  /** @type {Side[]} */ (Object.keys(SIDES)).filter((name) => {
+    const { out, at, a } = SIDES[name];
+    const [x, y] = at(a);
+    return (camera.from[0] - x) * out[0] + (camera.from[1] - y) * out[1] > 6;
+  });
 
 /**
- * The parts of one home's front that the tower picture can see. Homes ending
- * in 03 are on the far side, so they have none.
- * @param {string} id @returns {V3[][]}
+ * Bottom and top of a floor. Takes parts of a floor too, so the marked strip can
+ * glide from one to the next.
+ * @param {number} floor @returns {[number, number]}
  */
-export function fronts(id) {
-  const n = Number(id) % 100;
-  const [z0, z1] = span(Math.floor(Number(id) / 100));
-  const [x, y] = [T.x0 - OUT, T.y0 - OUT];
-  if (n === 1) return [south(x + 1, midX, z0, z1), west(y + 1, midY, z0, z1)];
-  if (n === 2) return [south(midX, T.x1 + OUT - 0.6, z0, z1)];
-  if (n === 4) return [west(midY, T.y1 + OUT - 0.6, z0, z1)];
-  return [];
+export function span(floor) {
+  const f = Math.max(1, Math.min(12, floor));
+  const [low, high] = [heights(Math.floor(f)), heights(Math.ceil(f))];
+  const t = f - Math.floor(f);
+  // The lobby and garden trees hide the foot of the first floor.
+  return [Math.max(2.6, low[0] + (high[0] - low[0]) * t), low[1] + (high[1] - low[1]) * t];
 }
 
-/** Both visible faces of a whole floor. @param {number} floor @returns {V3[][]} */
-export function band(floor) {
+/** A whole floor, on the sides a camera can see. @param {number} floor @param {import("./camera.js").Camera} camera @returns {V3[][]} */
+export function band(floor, camera) {
   const [z0, z1] = span(floor);
-  return [
-    south(T.x0 - OUT + 0.6, T.x1 + OUT - 0.6, z0, z1),
-    west(T.y0 - OUT + 0.6, T.y1 + OUT - 0.6, z0, z1),
-  ];
+  return facing(camera).map((s) => strip(s, SIDES[s].a + 0.5, SIDES[s].b - 0.5, z0, z1));
 }
+
+/** The balcony side of one home. @param {{id:string, facing:Side}} home @returns {V3[]} */
+export function front(home) {
+  const n = Number(home.id) % 100;
+  const [z0, z1] = span(Math.floor(Number(home.id) / 100));
+  const [a, b] = {
+    1: [SOUTH + 0.5, midY],
+    2: [midX, EAST - 0.5],
+    3: [midY, NORTH - 0.5],
+    4: [WEST + 0.5, midX],
+  }[n] ?? [WEST, midX];
+  return strip(home.facing, a, b, z0 + 0.25, z1 - 0.25);
+}
+
+/** How far to turn the building so a side is seen best, in steps that have a sharp picture. @type {Record<Side, number>} */
+export const TURN_TO = { west: 320, south: 15, east: 110, north: 205 };
 
 /** The outline of one home on its opened floor, at the top of its walls. @param {string} id @returns {V3[]} */
 export function plate(id) {
@@ -69,5 +91,3 @@ export const place = (camera, box, shapes) =>
       return [box.x + u * box.w, box.y + v * box.h];
     }),
   );
-
-export { overFloor };

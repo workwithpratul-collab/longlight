@@ -1,8 +1,10 @@
 """The opening: one unbroken drop from above the clouds to the tower."""
 import subprocess,bisect;from film import *;from plan import drop,path;from scipy.interpolate import PchipInterpolator as PI
 SA,SZ_=math.radians(7.96),math.radians(119);SUN=(math.sin(SZ_)*math.cos(SA),math.cos(SZ_)*math.cos(SA),math.sin(SA))
-REFS={'wide':'/mnt/user-data/uploads/cbd608d5-image.png'};PL=cv2.imread(REFS['wide'])[:,:,:3].astype(f32);ph,pw=PL.shape[:2];YH=.483;SX=.786
-_b=cv2.GaussianBlur(PL[:60],(0,0),60,sigmaY=8);_a=np.clip(1-np.arange(60)/60,0,1)[:,None,None].astype(f32);PL[:60]=PL[:60]*(1-_a)+_b*_a;CAL='/tmp/cal3.npy';LW=np.array([.114,.587,.299],f32)
+REFS={'wide':'/mnt/user-data/uploads/cbd608d5-image.png'};PL=np.ascontiguousarray(cv2.imread(REFS['wide'])[:,:,:3]).astype(f32);ph,pw=PL.shape[:2];YH=.483;SX=.786
+_b=cv2.GaussianBlur(PL[:60],(0,0),60,sigmaY=8);_b=cv2.GaussianBlur(PL[:60],(0,0),260,sigmaY=10,borderType=cv2.BORDER_REPLICATE);_a=np.clip(1-np.arange(60)/60,0,1)[:,None,None].astype(f32);_a=_a*_a*(3-2*_a);PL[:60]=PL[:60]*(1-_a)+_b*_a
+_B,_G,_R=PL[...,0],PL[...,1],PL[...,2];_m=np.clip((_B-_G+4)/14,0,1)*np.clip((_R-_G+8)/10,0,1);PL[...,1]=np.clip(_G+_m*np.maximum(_R-_G+5,0)*.95,0,255);PL[...,2]=np.clip(_R-_m*4,0,255)   # no lilac in the high sky
+HIGH=np.array([222,190,152],f32);CAL='/tmp/cal3.npy';LW=np.array([.114,.587,.299],f32)
 def _lut(x0,x1):
     z=PL[int(.53*ph):,int(x0*pw):int(x1*pw)].reshape(-1,3);l=z@LW;e=np.percentile(l,np.linspace(0,100,33));cx,cc=[],[];o=np.zeros((256,3),f32)
     for a,b in zip(e,e[1:]): m=(l>=a)&(l<=b);cx.append(l[m].mean());cc.append(z[m].mean(0))
@@ -11,7 +13,7 @@ def _lut(x0,x1):
     return o
 COOL,WARM=_lut(0,.5),_lut(.72,1);ca,cb=np.load(CAL)
 def photo_sky(fr,W,H):
-    d,_=dirs(fr,W,H);el=np.arcsin(np.clip(d[2],-1,1));az=np.arctan2(d[0],d[1])-SZ_;az=(az+np.pi)%(2*np.pi)-np.pi;k=pw/math.radians(66);x=SX*pw+az*k;y=YH*ph-el*k;lim=.462*ph;y=np.where(y>lim-40,lim-40*np.exp(-(np.maximum(y,lim-40)-lim+40)/40),y);return cv2.remap(PL,np.clip(x,2,pw-3).astype(f32),np.clip(y,2,ph-3).astype(f32),cv2.INTER_CUBIC)
+    d,_=dirs(fr,W,H);el=np.arcsin(np.clip(d[2],-1,1));az=np.arctan2(d[0],d[1])-SZ_;az=(az+np.pi)%(2*np.pi)-np.pi;k=pw/math.radians(66);x=SX*pw+az*k;y=YH*ph-el*k;lim=.462*ph;y=np.where(y>lim-40,lim-40*np.exp(-(np.maximum(y,lim-40)-lim+40)/40),y);o=cv2.remap(PL,np.clip(x,2,pw-3).astype(f32),np.clip(y,2,ph-3).astype(f32),cv2.INTER_CUBIC);t=np.clip(-y/(.42*ph),0,1).astype(f32)[...,None];t=t*(2-t);return o*(1-t)+HIGH*t   # above the photo the blue simply deepens
 class Film:
     def __init__(s,shape,W,H,cw,ch):
         s.D=drop(shape);s.U=[d['u'] for d in s.D];s.g=path(shape);s.W,s.H,s.cw,s.ch=W,H,cw,ch;s.pr=subprocess.Popen(['./cloud3'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True);s.raw=f'/tmp/dr_{shape}_{os.getpid()}.raw'

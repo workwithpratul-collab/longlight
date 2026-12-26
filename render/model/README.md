@@ -10,6 +10,7 @@ One Blender model makes every picture and film on the site.
 | `post.py` | Sky, haze and colour for a finished render |
 | `film.py`, `warp.c` | Rebuild the frames between renders from real distances |
 | `drop.py`, `cloud3.c` | The opening, with its own cloud renderer |
+| `name_layer.py` | The near clouds the name stands behind |
 | `media.py` | Turns renders into the site's files |
 
 ## Make one picture

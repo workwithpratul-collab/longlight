@@ -53,10 +53,11 @@ const MB = 1024 * 1024;
 const budgets = [
   ["public/film/drop-wide.mp4", 13 * MB],
   ["public/film/drop-tall.mp4", 11 * MB],
-  ["public/day", 14 * MB],
+  ["public/day", 3 * MB],
+  ["public/turn", 210 * MB],
   ["public/open", 60 * MB],
   ["public/pano", 40 * MB],
-  ["public", 320 * MB],
+  ["public", 420 * MB],
 ];
 for (const [dir, max] of budgets) {
   if (!existsSync(dir)) continue;

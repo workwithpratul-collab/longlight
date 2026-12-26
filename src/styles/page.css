@@ -1,270 +1,611 @@
-/* Plots */
-.plots {
+/* One day of sun on all 48 homes */
+.day {
+  height: 330vh;
+}
+.day-pin {
+  --high: #96b8cc;
+  --mid: #d6dedb;
+  --low: #f6d6b4;
+  position: sticky;
+  top: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-}
-.plots .words {
-  padding: clamp(2rem, 5vw, 4.5rem) var(--edge);
-}
-.plots .words > p {
-  margin-top: 1rem;
-  max-width: 40ch;
-}
-.plot {
-  margin-top: 2rem;
-  min-height: 13rem;
-}
-.map svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 100svh;
-}
-.map text {
-  font: 600 16px var(--font);
-  fill: var(--ink);
-  pointer-events: none;
-}
-.map circle {
-  fill: #fff;
-}
-.map polygon {
-  fill: transparent;
-  stroke: rgb(255 255 255 / 0.55);
-  stroke-width: 1.2;
-}
-.map [role="button"] {
-  outline: none;
-  cursor: pointer;
-}
-.map [role="button"]:hover polygon {
-  fill: rgb(255 255 255 / 0.28);
-}
-.map [aria-pressed="true"] polygon {
-  fill: rgb(8 118 185 / 0.55);
-  stroke: var(--clear);
-  stroke-width: 3;
-}
-.map [aria-pressed="true"] circle {
-  fill: var(--clear);
-}
-.map [aria-pressed="true"] text {
-  fill: #fff;
-}
-.map .sold polygon {
-  fill: rgb(170 188 198 / 0.55);
-}
-.map .sold circle {
-  fill: var(--soft);
-}
-.map [role="button"]:focus-visible polygon {
-  stroke: var(--clear);
-  stroke-width: 4;
-}
-
-/* Every home, as a list */
-.list {
-  padding: var(--gap) var(--edge);
-}
-.list > p {
-  margin: 0.75rem 0 2rem;
-}
-#floors {
-  display: grid;
-  gap: 2px;
-}
-.row {
-  display: grid;
-  grid-template-columns: 5rem repeat(4, minmax(0, 1fr));
-  gap: 2px;
-  align-items: stretch;
-}
-.row > span {
-  align-self: center;
-  color: var(--steel);
-}
-.row button {
-  position: relative;
-  min-height: 52px;
-  padding: 0.375rem 0.875rem;
-  border: 0;
-  background: #e2eaef;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 40rem);
+  align-items: end;
+  gap: clamp(2rem, 6vw, 7rem);
+  height: 100svh;
+  min-height: 41rem;
+  padding: 0 var(--edge);
+  background: linear-gradient(var(--high), var(--mid) 48%, var(--low));
   color: var(--ink);
-  text-align: left;
-  line-height: 1.2;
+  overflow: clip;
 }
-.row button:hover:enabled {
-  background: #d3dfe6;
+.day[data-sky="dark"] .day-pin {
+  color: var(--pale);
 }
-.row button:disabled {
-  background: none;
-  color: #57707e;
-  text-decoration: line-through;
-  cursor: not-allowed;
+.day-words {
+  align-self: center;
+  display: grid;
+  gap: 0.75rem;
 }
-.row button[aria-pressed="true"] {
+.day-words h2 {
+  max-width: 11ch;
+}
+.day-clock {
+  font-size: clamp(3.5rem, 8.2vw, 8rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.day-said {
+  min-height: 3.1em;
+  max-width: 30rem;
+  font-size: 1.125rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.chips button {
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border: 0;
+  border-radius: 40px;
+  background: var(--pale);
+  color: var(--ink);
+}
+.chips button:hover {
+  background: #fff;
+}
+.chips button[aria-pressed="true"] {
   background: var(--clear);
   color: #fff;
 }
-.row small {
-  display: block;
-  font-size: 0.9375rem;
+.facade {
+  position: relative;
+}
+/* The sky over the building: the sun comes up on the east side and goes down on the north. */
+.arc {
+  position: absolute;
+  inset: auto -1.5rem 100% -3.5rem;
+  height: max(5rem, calc(100svh - 12 * clamp(36px, 5.35svh, 50px) - 9.5rem));
+}
+.arc svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.arc path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 6;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.5;
+}
+.sun {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  margin: -38px;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow:
+    0 0 0 14px rgb(255 236 190 / 0.4),
+    0 0 120px 60px rgb(255 214 140 / 0.6);
+  transition: opacity 0.4s;
+}
+.sun.down {
+  opacity: 0;
+}
+#floors {
+  position: relative;
+  padding: 1rem 1rem 0;
+  border-radius: 26px 26px 0 0;
+  background: #eef3f5;
+  color: var(--ink);
+  transition: background 0.5s;
+}
+.day[data-sky="dark"] #floors {
+  background: #2a424f;
+  color: var(--pale);
+}
+.row {
+  display: grid;
+  grid-template-columns: 1.5rem repeat(4, 1fr);
+  align-items: center;
+  gap: 0.375rem;
+}
+.row > span {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.names {
+  padding-bottom: 0.25rem;
+  text-align: center;
+}
+.row button {
+  position: relative;
+  height: clamp(36px, 5.35svh, 50px);
+  padding: 0;
+  border: 0;
+  border-bottom: 5px solid transparent;
+  background: linear-gradient(112deg, rgb(255 255 255 / 0.13) 34%, transparent 34.5%) #486777;
+  background-clip: padding-box;
+  color: #fff;
+  font-weight: 500;
+  transition:
+    background-color 0.7s calc(var(--i) * 30ms),
+    color 0.7s calc(var(--i) * 30ms),
+    opacity 0.4s;
+}
+.row button.sunny {
+  background-color: var(--sun);
+  color: var(--ink);
+}
+.day[data-sky="dark"] .row button:enabled {
+  background-color: #f3c069;
+  color: var(--ink);
+}
+.row button:disabled {
+  background-color: #b4c4cd;
+  color: #3c5562;
+  cursor: default;
+}
+.row button:disabled span {
+  text-decoration: line-through;
+}
+.day[data-sky="dark"] .row button:disabled {
+  background-color: #1c313c;
+  color: #a9bcc7;
+}
+.row button.other {
+  opacity: 0.28;
+}
+@media (hover: hover) {
+  .row button:hover:enabled,
+  .day[data-sky="dark"] .row button:hover:enabled {
+    background-color: #fff;
+    color: var(--ink);
+    transition-delay: 0s;
+  }
+}
+.row button[aria-pressed="true"],
+.day[data-sky="dark"] .row button[aria-pressed="true"] {
+  background-color: var(--clear);
+  color: #fff;
 }
 
-/* For developers */
+/* Plots */
+.plots-pin {
+  position: relative;
+  height: 100svh;
+  min-height: 38rem;
+  overflow: clip;
+  background: #5b7a45;
+}
+.land,
+.map,
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* First the view the film starts from, then the film, then the view the plots are drawn on. */
+.before {
+  transition: opacity 0.6s;
+}
+.ready .before {
+  opacity: 0;
+}
+.still .before {
+  display: none;
+}
+#rise {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#rise.on {
+  opacity: 1;
+}
+.map g[role="button"] {
+  cursor: pointer;
+  outline: none;
+}
+.map polygon {
+  fill: rgb(255 255 255 / 0.12);
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    fill 0.3s,
+    stroke-dashoffset 1s var(--ease);
+  transition-delay: 0s, calc(var(--i) * 45ms);
+}
+.map text {
+  fill: #fff;
+  font-size: 21px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.5s calc(0.5s + var(--i) * 45ms);
+  paint-order: stroke;
+  stroke: rgb(32 51 62 / 0.75);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.ready .map polygon {
+  stroke-dashoffset: 0;
+}
+.ready .map text {
+  opacity: 1;
+}
+.map g:hover polygon {
+  fill: rgb(255 255 255 / 0.4);
+}
+.map g:focus-visible polygon {
+  fill: rgb(255 255 255 / 0.4);
+  stroke: var(--clear);
+  stroke-width: 6;
+}
+.map .sold polygon {
+  fill: rgb(32 51 62 / 0.5);
+  stroke: rgb(255 255 255 / 0.35);
+}
+.map g[aria-pressed="true"] polygon {
+  fill: var(--clear);
+}
+.map .beam {
+  pointer-events: none;
+}
+.map .beam polygon {
+  fill: url(#beam);
+  stroke: none;
+  animation: veil 0.7s;
+}
+.plot-card {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1.5rem 1.75rem 1.625rem;
+  border-radius: 24px;
+  background: var(--pale);
+}
+.plot-card h2 {
+  font-size: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+}
+.plot-lead {
+  margin-top: 0.625rem;
+}
+.picked .plot-lead,
+.picked .plot-card h2 {
+  display: none;
+}
+.plot-head {
+  display: flex;
+  align-items: center;
+}
+.plot-head h3 {
+  margin-right: auto;
+  font-size: var(--step-2);
+}
+.plot-head .down::before {
+  rotate: -45deg;
+  translate: 3px 0;
+}
+.plot-head .up::before {
+  rotate: 135deg;
+  translate: -3px 0;
+}
+.plot dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1.25rem;
+  margin: 0.875rem 0 0.625rem;
+}
+.plot dt {
+  color: var(--steel);
+}
+.plot dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Developers */
 .developers {
+  display: grid;
+  gap: var(--gap);
+  max-width: 88rem;
+  margin: 0 auto;
   padding: var(--gap) var(--edge);
-  background: #dfe8ed;
 }
 .pitch {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 1rem clamp(2rem, 6vw, 6rem);
+  grid-template-columns: 3fr 2fr;
   align-items: end;
+  gap: 1.5rem 3rem;
 }
 .pitch h2 {
-  font-size: var(--step-3);
+  font-size: clamp(3rem, 1.4rem + 7vw, 7.5rem);
+  letter-spacing: -0.045em;
+  line-height: 0.95;
 }
 .pitch p {
+  max-width: 30rem;
   font-size: var(--step-1);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 .compare {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 2px;
-  margin: clamp(2rem, 5vw, 4rem) 0;
+  grid-template-columns: 2fr 3fr;
+  align-items: end;
+  gap: 1.5rem;
 }
 .compare figure {
-  padding: 1.5rem;
-  background: #fff;
+  display: grid;
+  gap: 0.875rem;
 }
-.compare figure + figure {
-  background: var(--ink);
-  color: #fff;
+.compare figcaption {
+  font-weight: 500;
 }
 .compare blockquote {
-  margin-top: 1rem;
-  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  line-height: 1.3;
+  padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  border-radius: 6px 28px 28px;
+  background: #dfe8ed;
   white-space: pre-line;
+  font-size: var(--step-1);
+  line-height: 1.45;
 }
-.thin {
-  color: var(--steel);
+.compare .thin {
+  justify-self: start;
+}
+#sample {
+  background: var(--ink);
+  color: var(--pale);
+}
+.rest {
+  opacity: 0;
+}
+.week h3 {
+  font-size: var(--step-2);
 }
 .desk {
-  margin: 1rem 0 2rem;
-  overflow-x: auto;
-}
-.desk table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #fff;
-}
-.desk th,
-.desk td {
-  padding: 0.75rem 1rem;
-  text-align: left;
-  border-bottom: 1px solid #d3dfe6;
-}
-.desk th {
-  font-weight: 550;
-  color: var(--steel);
-}
-.desk td:first-child {
-  font-weight: 600;
-  color: var(--ink);
-}
-.ready {
+  margin-top: 1.5rem;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: 0.5rem;
-  max-width: 62ch;
-  margin-bottom: 2rem;
+  border-top: 1px solid var(--soft);
 }
-.developers .go + .note {
-  margin-top: 0.75rem;
+.desk li {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1.7fr 1.1fr 1fr;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding: 1.125rem 0;
+  border-bottom: 1px solid var(--soft);
+}
+.desk strong {
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+.desk b {
+  font-weight: 600;
+}
+.offer {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 2rem 3rem;
+}
+.offer .go {
+  min-height: 56px;
+  padding: 0 1.75rem;
+  border-radius: 40px;
+}
+.offer .note {
+  margin-top: 0.5rem;
 }
 
-/* Last light */
+/* The evening */
 .night {
-  position: relative;
+  height: 190vh;
+}
+.night-pin {
+  position: sticky;
+  top: 0;
   height: 100svh;
-  overflow: hidden;
-  background: var(--ink);
+  overflow: clip;
+  background: #38505d;
 }
 .lit {
   opacity: 0;
 }
+.lit .layer {
+  position: absolute;
+}
+/* Keeps the words readable over lit windows. */
+.night-pin::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 0;
+  background: linear-gradient(transparent, rgb(16 32 42 / 0.72));
+}
 .end {
   position: absolute;
+  z-index: 1;
   left: var(--edge);
-  bottom: clamp(3rem, 12vh, 7rem);
+  right: var(--edge);
+  bottom: max(9svh, 3rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
   color: #fff;
 }
 .end p {
   max-width: 14ch;
-  margin-bottom: 1.5rem;
-  font-size: var(--step-3);
+  font-size: clamp(2.5rem, 1.5rem + 4.4vw, 5.5rem);
   font-weight: 600;
+  letter-spacing: -0.04em;
   line-height: 1;
-  text-shadow: 0 0 1em rgb(32 51 62 / 0.75);
 }
-.end :focus-visible,
-footer :focus-visible {
-  outline-color: #fff;
+.end .go {
+  min-height: 64px;
+  padding: 0 2.25rem;
+  border-radius: 40px;
+  font-size: 1.25rem;
 }
 footer {
-  padding: 2rem var(--edge) 3rem;
-  background: var(--ink);
-  color: #fff;
   display: grid;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  padding: 3rem var(--edge) max(3rem, env(safe-area-inset-bottom));
+  font-size: 0.9375rem;
 }
-footer a {
-  color: #9fd0ee;
+footer p {
+  max-width: 46rem;
 }
 
-.list h2 {
-  font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4rem);
-}
-@media (min-width: 58.01rem) {
-  .row small {
-    display: inline;
-    margin-right: 0.75em;
+@media (max-width: 58rem) and (orientation: portrait), (max-width: 36rem) {
+  .day-pin {
+    grid-template-columns: 1fr;
+    align-content: space-between;
+    align-items: start;
+    gap: 0;
+    padding-top: 1.25rem;
+    min-height: 40rem;
   }
-  .row small:first-of-type {
-    margin-left: 0.75em;
+  .day-words {
+    align-self: start;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0.375rem 1rem;
   }
-}
-@media (max-width: 58rem) {
-  .top nav a:nth-child(2) {
-    display: none;
+  .day-words h2 {
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
   }
-  .pitch,
-  .plots,
-  .compare {
-    grid-template-columns: minmax(0, 1fr);
+  .day-clock {
+    font-size: 2.5rem;
   }
-  .map svg {
-    min-height: 0;
-    height: 62svh;
+  .day-said {
+    grid-column: 1 / -1;
+    min-height: 3em;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .chips {
+    grid-column: 1 / -1;
+  }
+  .chips button {
+    padding: 0 0.875rem;
+  }
+  .facade {
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+  }
+  .arc {
+    inset: auto 0 100%;
+    height: clamp(0rem, calc(100svh - 12 * clamp(32px, 5svh, 62px) - 17.5rem), 8rem);
+  }
+  .sun {
+    width: 44px;
+    height: 44px;
+    margin: -22px;
+    box-shadow:
+      0 0 0 8px rgb(255 236 190 / 0.4),
+      0 0 70px 34px rgb(255 214 140 / 0.6);
+  }
+  #floors {
+    padding: 0.5rem 0.625rem 0;
   }
   .row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .row > span {
-    grid-column: 1 / -1;
-    margin-top: 0.75rem;
+    gap: 0.25rem;
   }
   .row button {
-    padding: 0.5rem 0.375rem 0.5rem 0.625rem;
+    height: clamp(32px, 5svh, 62px);
+    border-bottom-width: 4px;
   }
-  .row small {
-    font-size: 0.875rem;
+  .plot-card {
+    left: 0.75rem;
+    bottom: 0.75rem;
+    width: calc(100% - 1.5rem);
+    padding: 1.125rem 1.25rem 1.25rem;
   }
-  .end p {
-    max-width: 10ch;
+  /* The card must not hide the plot it is about. */
+  .land {
+    height: calc(100% + 17svh);
+    translate: 0 -7svh;
+    transition: translate 0.8s var(--ease);
+  }
+  .picked .land {
+    translate: 0 -27svh;
+  }
+  .map text {
+    font-size: 25px;
+  }
+  .pitch,
+  .compare,
+  .offer {
+    grid-template-columns: 1fr;
+  }
+  .desk li {
+    grid-template-columns: 1fr auto;
+  }
+  .desk li strong,
+  .desk li b {
+    grid-row: 1;
+  }
+  .desk li b {
+    grid-column: 2;
+  }
+  .desk li span {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-height: 30rem) and (orientation: landscape) {
+  .day-pin {
+    min-height: 21.5rem;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 2rem;
+  }
+  .day-words h2 {
+    font-size: 1.25rem;
+  }
+  .day-clock {
+    font-size: 2.75rem;
+  }
+  .arc {
+    display: none;
+  }
+  #floors {
+    padding: 0.25rem 0.5rem 0;
+    border-radius: 12px 12px 0 0;
+  }
+  .row {
+    gap: 0.125rem 0.25rem;
+  }
+  .row button {
+    height: 26px;
+    border-bottom-width: 2px;
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+  .plots-pin {
+    min-height: 20rem;
+  }
+  .plot-card {
+    width: 18rem;
+    padding: 0.875rem 1.25rem 1rem;
+  }
+  .plot dl {
+    gap: 0 1rem;
+    margin: 0.375rem 0;
+    font-size: 0.9375rem;
   }
 }

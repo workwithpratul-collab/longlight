@@ -62,9 +62,33 @@ def drop_(f):
         if i==0: save(f'film/drop-{f}.webp',x,86)
         r.add(x)
     r.close()
+def order(n=144):
+    """Which pictures of the turn arrive first: a few all the way round, then the ones between."""
+    o=[]
+    for step in(24,12,6,3,1): o+=[i for i in range(0,n,step) if i not in o]
+    return o
+def turn_(f):
+    """The building from 144 sides. Small pictures travel in one file for turning; sharp ones load where it stops."""
+    import struct
+    from concurrent.futures import ThreadPoolExecutor
+    S=(1280,720) if f=='wide' else (608,1080)
+    for m in(440,720,1005,1095):
+        pack=PUB+f'turn/{f}/{m}.bin';A,B=turns(f,m),turns(f,m,16,1);K=[x for p in zip(A,B) for x in p];src=lambda k:LR+k['out'].replace('out/','',1)
+        if os.path.exists(pack) or not all(os.path.exists(src(k)+'.png') and os.path.exists(src(k)+'.exr') for k in K): continue
+        os.makedirs(PUB+f'turn/{f}/{m}',exist_ok=True)
+        def one(i):
+            k=K[i];im,z,ix=load(src(k));im=finish(im,z,dict(k,pano_sky=1),m);i%2 or cv2.imwrite(PUB+f'turn/{f}/{m}/{i}.webp',im,[cv2.IMWRITE_WEBP_QUALITY,70]);s=cv2.resize(im,S,interpolation=cv2.INTER_AREA);return cv2.imencode('.webp',s,[cv2.IMWRITE_WEBP_QUALITY,68])[1].tobytes()
+        with ThreadPoolExecutor(2) as ex: D=list(ex.map(one,range(144)))
+        o=order();open(pack,'wb').write(struct.pack('<145I',144,*[len(D[i]) for i in o])+b''.join(D[i] for i in o));print(pack[len(PUB):],os.path.getsize(pack)//1024,'KB',flush=True)
+def rise_(f):
+    """The camera climbs from the tower to the whole township."""
+    K_=[k for k in rise(f) if 'rise' in k['out']];p=f'film/rise-{f}'
+    if os.path.exists(LR+f'day/sky-{f}.exr') and not os.path.exists(PUB+f'day/sky-{f}.webp'): fr=rise(f)[-1];im,z,_=load(LR+f'day/sky-{f}');save(f'day/sky-{f}.webp',finish(im,z,fr,540),84)
+    if os.path.exists(PUB+p+'.mp4') or not all(os.path.exists(LR+k['out'].replace('out/','',1)+'.png') for k in K_): return
+    keyed(K_,rise_path(f),EASE(96),*SO[f],540,p,back=False);c=cv2.VideoCapture(PUB+p+'.mp4');save(p+'.webp',c.read()[1],80)
 def aerial_():
     fr=dict(cam=[-150,-265,205],at=[4,0,8],lens=31,m=630);im,z,ix=load(LR+'day/aerial');save('day/aerial.webp',finish(im,z,fr,630),84)
 if __name__=='__main__':
     for w in sys.argv[1:]:
         k,_,f=w.partition(':')
-        dict(day=day_,open=opened_,lift=lift_,dive=dive_,drop=drop_,pano=lambda _:pano_(),aerial=lambda _:aerial_())[k](f)
+        dict(turn=turn_,rise=rise_,day=day_,open=opened_,lift=lift_,dive=dive_,drop=drop_,pano=lambda _:pano_(),aerial=lambda _:aerial_())[k](f)

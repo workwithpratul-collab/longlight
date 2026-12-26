@@ -65,7 +65,7 @@ def haze_col(fr,m,D): return None
 def finish(im,z,fr,m,fog=1.,clouds=1.,do_grade=True,ix=None):
     """im: straight-alpha BGRA uint8 as saved by Blender."""
     H,W=im.shape[:2]
-    d,n=dirs(fr,W,H);S=sky(d,m,clouds,bool(fr.get('pano')));al=im[...,3:].astype(f32)/255;o=im[...,:3].astype(f32)
+    d,n=dirs(fr,W,H);S=sky(d,m,clouds,bool(fr.get('pano') or fr.get('pano_sky')));al=im[...,3:].astype(f32)/255;o=im[...,:3].astype(f32)
     if z is not None and fog>0:
         hd=[d[0],d[1],np.full_like(d[2],.03)];HZ=sky(hd,m,0);dist=z if n is None else z*n
         if ix is not None: g=(ix>1.5)&(z<22);gd=np.where(d[2]<-1e-3,fr['cam'][2]/np.maximum(-d[2],1e-3),0);dist=np.where(g,np.maximum(dist,np.minimum(gd,60000)),dist)

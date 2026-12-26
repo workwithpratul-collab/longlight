@@ -31,6 +31,14 @@ Newest last. Add one when a choice would be expensive to undo. Change of mind: a
 | 25 | Two homes can be walked through in 360°, with real distances behind each picture | Moving past furniture feels like walking. A fade between two photos doesn't. | Each room is a render of about 7 minutes. Other homes point to the one with their plan. |
 | 26 | Rendering moved to Pratul's graphics card | About seven times faster, same result. | His laptop has to stay awake. |
 | 27 | The double-click copy was removed | Films and 360° rooms need a real address, and there is one now. | Use the live link, or `npm run dev`. |
+| 28 | GSAP 3.15 and Lenis 1.3 are back. Replaces 15 | Version 3 has springs, a turning building and long scroll scenes. Both are free to use on client work. | About 45 KB more code. |
+| 29 | Nothing plays until Explore is pressed. Replaces the self-starting film in 22 | Pratul: "the site moves on itself. I do not want that." | One more press before the building. |
+| 30 | The building is real pictures from 144 sides, in four lights, not a live 3D model | It keeps the full quality of the renders on any phone. | About 10 MB for each light, fetched only when the building or that light is reached. |
+| 31 | The page shows only the building. Floors are chosen on it: point on a laptop, hold and slide on a phone. Replaces 11's slider and the floor list | Panels hid the best thing on the page. | It has to be shown once. Hidden buttons do the same job for keyboards and screen readers. |
+| 32 | Light is one small menu with five choices | People think in "morning sun", not in minutes. | The hour can't be dragged freely any more. The 48 homes section moves it instead. |
+| 33 | Header links appear when the pointer is near them, plus a menu button that always shows | Pratul's request. The button keeps the links findable, and is the only way on a phone. | None. |
+| 34 | A warm yellow joins the palette, for sunlight and lit windows only | The page is about sun, and blue can't mean both "chosen" and "sunny". | One more colour to guard. |
+| 35 | On short phones the windows in the 48 homes wall can be 32px high, below our 44px | All 12 floors have to be seen at once for the sun to make sense. Above the 24px WCAG 2.2 asks for. | Slightly harder to hit. The building itself is the easier way. |
 
 ## Iterations
 
@@ -41,3 +49,4 @@ Record each feedback round here: date, what changed, what was learned.
 - 2026-12-24, overnight: phases 1 to 5 built and phase 6 prepared, with design choices made by Claude. Pratul has not reviewed them yet. Learned: giving the image tool a drawn guide and then editing one approved picture keeps every stage aligned.
 - 2026-12-24: Pratul rejected the drawn model ("not on the ground"). Rebuilt everything in real 3D. Learned: agree the look with one finished picture before building on it.
 - 2026-12-25: Pratul's review of version 1: motion stuttered, purple looked cheap, all clouds were golden, the opening floor was only a fade, and homes should be explorable. Version 2 answers each one. Learned: test the opening as a short clip and get a yes before building the rest.
+- 2026-12-26: Pratul's review of version 2: too many boxes, the site moved by itself, homes and plots looked plain, the phone showed everything at once. Version 3 clears the screen and lets the building do the work. Learned: when the picture is good, take controls off it instead of arranging them better.

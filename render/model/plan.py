@@ -24,6 +24,29 @@ def dive_path(f,home):
     def g(u):
         e=.5*ss(u)+.5*(u*u*(3-2*u));c=[*map(float,C(e))];h=c[2]-z;return dict(cam=c,at=[*map(float,T(e))],lens=float(o['lens']+(L1-o['lens'])*ss((e-.25)/.75)),lift=max(0.,h-1.52)*1.62*min(1,.35+.65*max(0,h-1.52)/3) if h<4.52 else (h-1.52)*1.62,fl=fl)
     return g
+
+# --- turning the building: the landing view, swung round the middle of the tower
+MID=(24.,20.)
+def turned(f,deg):
+    a=math.radians(deg);c,s=math.cos(a),math.sin(a)
+    def r(p): x,y=p[0]-MID[0],p[1]-MID[1];return [MID[0]+x*c-y*s,MID[1]+x*s+y*c,p[2]]
+    L=LAND[f];return dict(cam=r(L['cam']),at=r(L['at']),lens=L['lens'])
+SKY={'wide':dict(cam=[-150,-265,205],at=[0,-13,2],lens=41),'tall':dict(cam=[-185,-45,165],at=[-5,-3,0],lens=25)}
+CROP={'wide':(1.3,.56,.46),'tall':(1.7,.58,.46)}   # how the first screen frames the landing view: closer, on the tower
+SR={'wide':(1920,1080),'tall':(1080,1920)};STEPS=72
+def turns(f,m,spp=16,half=0):
+    z,cx,cy=CROP[f];W,H=SR[f];L=max(W,H);o=[]
+    for i in range(STEPS):
+        t=turned(f,360*(i+half/2)/STEPS);t['lens']*=z;o.append(dict(t,shx=(cx-.5)*W/L*z,shy=(.5-cy)*H/L*z,m=m,i=i,out=f"out/turn/{f}/{m}{'h' if half else ''}/{i:02d}",w=W,h=H,spp=spp,noise=.06,depth=1,**({'ev':1.75} if m==1095 else {})))
+    return o
+RT=[i/22 for i in range(23)]
+def rise_path(f):
+    a,b=LAND[f],SKY[f];m={'wide':((-80,-165,92),(5,2,12)),'tall':((-112,-88,92),(4,6,9))}[f]
+    K=[(0,a['cam'],a['at']),(.45,*m),(1,b['cam'],b['at'])];t=[k[0] for k in K];C=P(t,np.array([k[1] for k in K],float));T=P(t,np.array([k[2] for k in K],float))
+    def g(u):
+        e=.5*ss(u)+.5*(u*u*(3-2*u));return dict(cam=[*map(float,C(e))],at=[*map(float,T(e))],lens=float(a['lens']+(b['lens']-a['lens'])*ss(u)))
+    return g
+def rise(f): return [dict(rise_path(f)(t),t=t,m=540,out=f'out/rise/{f}/{i:02d}',w=SO[f][0],h=SO[f][1],spp=16,noise=.06,depth=1) for i,t in enumerate(RT)]+[dict(SKY[f],m=540,out=f'out/day/sky-{f}',w=SB[f][0],h=SB[f][1],spp=32,depth=1)]
 SPOT={701:{'living':((4.45,4.55),(1.3,.9)),'kitchen':((4.95,7.05),(1.6,8.6)),'bed1':((8.75,1.15),(7.9,4)),'bed2':((11.95,1.15),(11.2,4)),'bed3':((14.95,1.15),(14.3,4)),'bath':((8.35,7.75),(7.4,9.6)),'balcony':((.15,-1.0),(-6,-5))},
 703:{'living':((4.55,4.55),(1.3,.9)),'kitchen':((5.1,7.05),(1.6,8.6)),'bed1':((9.9,1.1),(8.6,4)),'bed2':((14.4,1.1),(13.2,4)),'bath':((8.65,7.75),(7.6,9.6)),'balcony':((.15,-1.0),(-6,-5))}}
 HOURS={701:{'living':(1005,540,1095),'kitchen':(900,),'bed1':(1005,),'bed2':(720,),'bed3':(540,),'bath':(1055,),'balcony':(1030,)},703:{'living':(440,1005,1095),'kitchen':(540,),'bed1':(440,),'bed2':(540,),'bath':(1055,),'balcony':(440,)}}

@@ -33,10 +33,10 @@ export function clear() {
  * false when it was replaced, skipped or couldn't play, so the caller can go
  * straight to the last picture.
  * @param {string} path
- * @param {{focus:string, until?:string, started?:() => void, patience?:number}} how where the film sits in the frame
+ * @param {{focus:string, until?:string, ready?:() => void, started?:() => void, patience?:number}} how where the film sits in the frame
  * @returns {Promise<boolean>}
  */
-export async function play(path, { focus, until = focus, started, patience = 12000 }) {
+export async function play(path, { focus, until = focus, ready, started, patience = 12000 }) {
   const mine = ++turn;
   const video = el("film", HTMLVideoElement);
   try {
@@ -49,6 +49,7 @@ export async function play(path, { focus, until = focus, started, patience = 120
     video.style.transition = "none";
     video.style.objectPosition = focus;
     video.src = String(source);
+    ready?.();
     await video.play();
     if (mine !== turn) return false;
     // Wait for a real frame on screen before covering the picture beneath.

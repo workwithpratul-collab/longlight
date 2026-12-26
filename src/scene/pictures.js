@@ -1,8 +1,6 @@
 // Loads the rendered pictures and films, and says which ones suit a moment.
 const BASE = import.meta.env.BASE_URL;
 
-/** Times of day that were rendered, in minutes after midnight, for 24 December. */
-export const DAY_TIMES = [410, 440, 540, 630, 720, 900, 1005, 1030, 1055, 1095];
 /** Times an opened floor was rendered at. */
 export const FLOOR_TIMES = [440, 630, 1005, 1095];
 /** The hour of the drop and of every opening floor. */

@@ -299,11 +299,12 @@ export function startWalk(stage, still) {
 
   async function leave() {
     const mine = ++visit;
+    const home = choice.floor === null; // straight back to the building, not to the floor
     walk.hidden = true;
     labels.replaceChildren();
     going = null;
     stage.step("entering");
-    if (!still)
+    if (!still && !home)
       await play(`film/walk-${tour.home}-${stage.shape()}-back.mp4`, {
         focus: "50% 50%",
         until: stage.floorFocus(),
@@ -317,6 +318,7 @@ export function startWalk(stage, still) {
     rooms.clear();
     here = null;
     if (choice.floor !== null) stage.rest();
+    else void stage.out();
   }
 
   function resize() {
@@ -389,7 +391,12 @@ export function startWalk(stage, still) {
   function ask(open, target) {
     panel.dataset.asked = open ? "yes" : "no";
     stage.details();
-    if (open) panel.querySelector(target ?? "h2")?.scrollIntoView({ block: "nearest" });
+    const visit = panel.querySelector("details");
+    if (visit && target) visit.open = true;
+    // Only the sheet moves, never the page behind it.
+    const goal = panel.querySelector(target ?? "h2");
+    if (open && goal)
+      panel.scrollTop += goal.getBoundingClientRect().top - panel.getBoundingClientRect().top - 16;
   }
   el("leave", HTMLButtonElement).addEventListener("click", () => choose({ inside: null }));
   el("details", HTMLButtonElement).addEventListener("click", () =>

@@ -32,12 +32,6 @@ export const facts = (rows) =>
     rows.flatMap(([k, v]) => [make("dt", { text: k }), make("dd", { text: v })]),
   );
 
-/** Paints the travelled part of a slider. @param {HTMLInputElement} input */
-export function fill(input) {
-  const share = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
-  input.style.setProperty("--fill", `${share * 100}%`);
-}
-
 /** Marks one button of a group as chosen. @param {Element} group @param {string|null} value */
 export function press(group, value) {
   for (const b of group.querySelectorAll("button"))

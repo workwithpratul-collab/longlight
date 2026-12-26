@@ -12,7 +12,10 @@
     <meta name="robots" content="noindex" />
     <meta property="og:title" content="Longlight: choose your home by its sunlight" />
     <meta property="og:description" content="A concept website for property launches." />
-    <meta property="og:image" content="https://workwithpratul-collab.github.io/longlight/share.jpg" />
+    <meta
+      property="og:image"
+      content="https://workwithpratul-collab.github.io/longlight/share.jpg"
+    />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles/base.css" />
     <link rel="stylesheet" href="/src/styles/stage.css" />
@@ -21,25 +24,42 @@
   <body class="opening">
     <a class="skip" href="#list">Skip to the list of homes</a>
     <header class="top" id="top">
-      <a class="mark" href="#stage">Longlight</a>
-      <nav aria-label="Main">
+      <a class="mark" id="home" href="#stage" aria-label="Longlight, back to the building"
+        >Longlight</a
+      >
+      <nav id="nav" aria-label="Main">
         <a href="#list">Homes</a>
         <a href="#plots">Plots</a>
         <a href="#developers">For developers</a>
       </nav>
+      <button
+        type="button"
+        class="burger"
+        id="burger"
+        aria-expanded="false"
+        aria-controls="menu"
+        aria-label="Open menu"
+      >
+        <span></span><span></span>
+      </button>
     </header>
+    <dialog class="menu" id="menu" aria-label="Menu">
+      <button type="button" class="burger open" id="shut" aria-label="Close menu">
+        <span></span><span></span>
+      </button>
+      <a href="#stage">The building</a>
+      <a href="#list">Homes</a>
+      <a href="#plots">Plots</a>
+      <a href="#developers">For developers</a>
+    </dialog>
 
     <main>
-      <section class="stage" id="stage" data-view="sky" aria-label="The tower">
-        <picture>
-          <source media="(max-aspect-ratio: 4/5)" srcset="film/drop-tall.webp" />
-          <img class="layer" id="sky" src="film/drop-wide.webp" alt="" fetchpriority="high" />
-        </picture>
+      <section class="stage" id="stage" data-view="sky" aria-label="The building">
         <canvas
           class="layer"
           id="scene"
           role="img"
-          aria-label="A twelve-floor tower among villas and fields, lit for the chosen time of day"
+          aria-label="A twelve-floor tower among villas and fields. It can be turned all the way round."
         ></canvas>
         <video class="layer" id="film" muted playsinline aria-hidden="true" tabindex="-1"></video>
         <svg class="marks" id="marks" aria-hidden="true"></svg>
@@ -51,34 +71,50 @@
           aria-label="360 degree view. Drag, or use the arrow keys, to look around."
           hidden
         ></canvas>
-
-        <h1 class="name" id="name">Longlight</h1>
-        <button type="button" class="pass" id="pass">Skip</button>
-
         <div class="labels" id="labels"></div>
-        <div class="rail" id="rail" role="group" aria-label="Open a floor"></div>
 
-        <div class="ask" id="ask">
-          <h2>Which light do you live by?</h2>
-          <div class="lights" id="lights" role="group" aria-label="Kind of light"></div>
+        <div class="intro" id="intro">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="film/drop-tall.webp" />
+            <img class="layer" id="sky" src="film/drop-wide.webp" alt="" fetchpriority="high" />
+          </picture>
+          <h1 class="name" id="name" aria-label="Longlight"></h1>
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="film/clouds-tall.webp" />
+            <img class="layer" id="clouds" src="film/clouds-wide.webp" alt="" />
+          </picture>
+          <button type="button" class="explore" id="explore"><span>Explore</span></button>
+        </div>
+        <button type="button" class="pass" id="pass" hidden>Skip</button>
+
+        <div class="rail" id="rail" role="group" aria-label="Open a floor"></div>
+        <div class="count" id="count" aria-hidden="true">
+          <span class="digits"><span class="reel" id="reel"></span></span>
+          <span class="about" id="about"></span>
+        </div>
+        <p class="hint" id="hint" aria-hidden="true"></p>
+        <span class="thumb" id="thumb" aria-hidden="true"></span>
+
+        <div class="light" id="light">
+          <button
+            type="button"
+            class="light-now"
+            id="light-now"
+            aria-expanded="false"
+            aria-controls="light-menu"
+          >
+            <span class="disc" aria-hidden="true"></span>
+            <span id="light-name">Choose your light</span>
+          </button>
+          <div class="light-menu" id="light-menu" hidden>
+            <div class="lights" id="lights" role="group" aria-label="Kind of light"></div>
+            <div class="season" id="season" role="group" aria-label="Month"></div>
+          </div>
           <p class="found" id="found" role="status"></p>
         </div>
 
+        <div class="floorbar" id="floorbar" hidden></div>
         <div class="panel" id="panel" hidden></div>
-
-        <div class="sun" id="sun">
-          <output id="time" for="clock"></output>
-          <input
-            id="clock"
-            type="range"
-            min="410"
-            max="1095"
-            step="5"
-            value="440"
-            aria-label="Time of day"
-          />
-          <div class="season" id="season" role="group" aria-label="Month"></div>
-        </div>
 
         <div class="walk" id="walk" hidden>
           <div class="walk-top">
@@ -97,18 +133,53 @@
         <p class="unseen" id="said" role="status"></p>
       </section>
 
-      <section class="list" id="list">
-        <h2>All 48 homes</h2>
-        <p>Choose one and its floor lifts open. Crossed-out homes are sold or on hold.</p>
-        <div id="floors"></div>
+      <section class="day" id="list" aria-label="All 48 homes through one day">
+        <div class="day-pin" id="day-pin">
+          <div class="day-words">
+            <h2>48 homes, one day of sun</h2>
+            <p class="day-clock" id="day-clock"></p>
+            <p class="day-said" id="day-said"></p>
+            <div class="chips" id="beds" role="group" aria-label="Bedrooms"></div>
+          </div>
+          <div class="facade">
+            <div class="arc" aria-hidden="true">
+              <svg id="arc" viewBox="0 0 400 100" preserveAspectRatio="none">
+                <path d="M0 100 Q200 -100 400 100" />
+              </svg>
+              <span class="sun" id="sun"></span>
+            </div>
+            <div id="floors"></div>
+          </div>
+        </div>
       </section>
 
-      <section class="plots" id="plots">
-        <div class="map" id="map"></div>
-        <div class="words">
-          <h2>Or start with the ground</h2>
-          <p>24 plots, each 14 by 20 metres. Tap one to see which way it faces.</p>
-          <div id="plot" class="plot" aria-live="polite"></div>
+      <section class="plots" id="plots" aria-label="Plots">
+        <div class="plots-pin">
+          <div class="land" id="land">
+            <picture>
+              <source media="(max-aspect-ratio: 4/5)" srcset="day/sky-tall.webp" />
+              <img class="layer" src="day/sky-wide.webp" alt="" loading="lazy" />
+            </picture>
+            <picture class="before">
+              <source media="(max-aspect-ratio: 4/5)" srcset="film/rise-tall.webp" />
+              <img class="layer" src="film/rise-wide.webp" alt="" loading="lazy" />
+            </picture>
+            <video
+              class="layer"
+              id="rise"
+              muted
+              playsinline
+              preload="none"
+              aria-hidden="true"
+              tabindex="-1"
+            ></video>
+            <div class="map" id="map"></div>
+          </div>
+          <div class="plot-card">
+            <h2>Or start with the ground</h2>
+            <p class="plot-lead">24 plots, each 14 by 20 metres. Choose one on the picture.</p>
+            <div id="plot" class="plot" aria-live="polite"></div>
+          </div>
         </div>
       </section>
 
@@ -130,42 +201,50 @@
             <blockquote id="sample"></blockquote>
           </figure>
         </div>
-        <h3>This week's enquiries</h3>
-        <p class="note">Sample data, to show the view your team would get.</p>
-        <div class="desk" id="desk" tabindex="0" role="region" aria-label="Sample enquiries"></div>
-        <ul class="ready">
-          <li>
-            <strong>Works now:</strong> the drop, choosing by light, opening all twelve floors, two
-            homes to walk through, plots, and the enquiry message.
-          </li>
-          <li>
-            <strong>Added for your project:</strong> your building and plans in 3D, prices, live
+        <div class="week">
+          <div>
+            <h3>This week's enquiries</h3>
+            <p class="note">Sample data, to show the view your team would get.</p>
+          </div>
+          <ul class="desk" id="desk"></ul>
+        </div>
+        <div class="offer">
+          <p>
+            <strong>Works now.</strong> The drop, turning the building, choosing by light, opening
+            all twelve floors, two homes to walk through, plots, and the enquiry message.
+          </p>
+          <p>
+            <strong>Added for your project.</strong> Your building and plans in 3D, prices, live
             availability, location and travel times, and your registration number.
-          </li>
-        </ul>
-        <a class="go" href="mailto:talk@pratul.dev?subject=A%20Longlight%20for%20our%20project"
-          >Ask about your project</a
-        >
-        <p class="note">talk@pratul.dev</p>
+          </p>
+          <div>
+            <a class="go" href="mailto:talk@pratul.dev?subject=A%20Longlight%20for%20our%20project"
+              >Ask about your project</a
+            >
+            <p class="note">talk@pratul.dev</p>
+          </div>
+        </div>
       </section>
 
       <section class="night" id="night">
-        <picture>
-          <source media="(max-aspect-ratio: 4/5)" srcset="day/tall/1030.webp" />
-          <img class="layer" src="day/wide/1030.webp" alt="" loading="lazy" />
-        </picture>
-        <picture class="lit" id="lit">
-          <source media="(max-aspect-ratio: 4/5)" srcset="day/tall/1095.webp" />
-          <img
-            class="layer"
-            src="day/wide/1095.webp"
-            alt="The township after sunset, with warm light in the windows"
-            loading="lazy"
-          />
-        </picture>
-        <div class="end">
-          <p>Somebody's evening is already here.</p>
-          <a class="go" href="#stage">Find yours</a>
+        <div class="night-pin">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="day/tall/1030.webp" />
+            <img class="layer" src="day/wide/1030.webp" alt="" loading="lazy" />
+          </picture>
+          <picture class="lit" id="lit">
+            <source media="(max-aspect-ratio: 4/5)" srcset="day/tall/1095.webp" />
+            <img
+              class="layer"
+              src="day/wide/1095.webp"
+              alt="The township after sunset, with warm light in the windows"
+              loading="lazy"
+            />
+          </picture>
+          <div class="end">
+            <p>Somebody's evening is already here.</p>
+            <a class="go" href="#stage">Find yours</a>
+          </div>
         </div>
       </section>
     </main>
