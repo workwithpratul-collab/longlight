@@ -361,6 +361,12 @@ export function startStage(still) {
 
   const options = [...LIGHTS, { id: "night", label: "After dark" }];
   function renderLights() {
+    const clear = make("button", {
+      type: "button",
+      class: "clear",
+      text: "Clear this choice",
+      onclick: () => pick(""),
+    });
     lights.replaceChildren(
       ...options.map((l) => {
         const list = l.id === "night" ? [] : matching(l.id);
@@ -382,6 +388,7 @@ export function startStage(still) {
           ],
         );
       }),
+      ...(mood ? [clear] : []),
     );
   }
   /** @param {string} id */
@@ -417,7 +424,7 @@ export function startStage(still) {
     await building.light(time);
     if (mine !== move) return;
     tone();
-    building.show(list);
+    building.show(list, choice.light === "shade");
   }
 
   function describe() {

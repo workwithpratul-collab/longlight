@@ -70,6 +70,10 @@ test("the light follows the month: south is shaded in June", async ({ page }) =>
   await reachTheTower(page);
   await pickLight(page, "Mostly shade", "June");
   await expect(page.locator("#found")).toContainText("south");
+  await page.locator("#light-now").click();
+  await page.getByRole("button", { name: "Clear this choice" }).click();
+  await expect(page.locator("#found")).toBeEmpty();
+  await expect(page.locator("#light-name")).toHaveText("Choose your light");
 });
 
 /** The middle of a floor on screen, from the page's own drawing. @param {import("@playwright/test").Page} page */

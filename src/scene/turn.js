@@ -118,6 +118,15 @@ export function createTurn(changed) {
   return {
     /** Starts fetching a light before it is needed. @param {Shape} shape @param {number} time */
     fetch: (shape, time) => set(shape, time).whole,
+    /** Unpacks the sides around an angle, so the first pull of a turn is already smooth. @param {Shape} shape @param {number} time @param {number} degrees */
+    near(shape, time, degrees) {
+      const s = set(shape, time);
+      const side = sideAt(degrees);
+      void s.whole.then(() => {
+        for (let k = 0; k <= 9; k++)
+          for (const i of [side - k, side + k]) unpack(s, (i + STEPS) % STEPS);
+      });
+    },
     /**
      * The best picture there is right now for an angle, and which side it shows.
      * @param {Shape} shape @param {number} time @param {number} degrees

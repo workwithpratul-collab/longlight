@@ -43,6 +43,7 @@ export function createBuilding({ canvas, g, size, active, open, still }) {
   let aimed = null;
   /** @type {Home[]} */
   let lit = [];
+  let cool = false;
   let speed = 0;
   let heading = 0;
   let ticking = 0;
@@ -75,6 +76,7 @@ export function createBuilding({ canvas, g, size, active, open, still }) {
       else {
         now.deg += rest;
         speed = heading = 0;
+        turn.near(size().shape, now.time, now.deg);
       }
     }
     const goal = aimed === null ? 0 : 1;
@@ -154,7 +156,9 @@ export function createBuilding({ canvas, g, size, active, open, still }) {
         g.drawImage(image, b.x, b.y, b.w, b.h);
         g.restore();
         trace([s]);
-        g.fillStyle = `rgb(255 214 140 / ${0.24 * rising * (1 - now.mark * 0.6)})`;
+        // Yellow only ever means sun, so homes chosen for their shade stay cool.
+        const [tint, much] = cool ? ["225 238 246", 0.2] : ["255 214 140", 0.24];
+        g.fillStyle = `rgb(${tint} / ${much * rising * (1 - now.mark * 0.6)})`;
         g.fill();
       }
     }
@@ -419,12 +423,14 @@ export function createBuilding({ canvas, g, size, active, open, still }) {
     if (now.next !== time) return;
     now.time = time;
     now.fade = 0;
+    turn.near(shape, time, now.deg);
     last = null;
     draw();
   }
 
-  /** Shows which homes get the chosen light. @param {Home[]} list */
-  function show(list) {
+  /** Shows which homes get the chosen light. @param {Home[]} list @param {boolean} [shady] */
+  function show(list, shady = false) {
+    if (list.length) cool = shady;
     gsap.killTweensOf(now, "glow");
     if (list.length) lit = list;
     gsap.to(now, {
@@ -498,7 +504,7 @@ export function createBuilding({ canvas, g, size, active, open, still }) {
     /** Fetches the turn once the first picture is up, unless data is being saved. */
     warm() {
       const line = /** @type {{connection?: {saveData?: boolean}}} */ (navigator).connection;
-      if (!line?.saveData) void turn.fetch(size().shape, now.time);
+      if (!line?.saveData) turn.near(size().shape, now.time, now.deg);
     },
     time: () => now.time,
     degrees: () => now.deg,
