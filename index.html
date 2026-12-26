@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Longlight: choose your home by its sunlight</title>
+    <meta
+      name="description"
+      content="Drop through the clouds, lift a tower open floor by floor, and walk through a home in the light you live by. Concept project."
+    />
+    <meta name="theme-color" content="#9fc3de" />
+    <meta name="robots" content="noindex" />
+    <meta property="og:title" content="Longlight: choose your home by its sunlight" />
+    <meta property="og:description" content="A concept website for property launches." />
+    <meta
+      property="og:image"
+      content="https://workwithpratul-collab.github.io/longlight/share.jpg"
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="./assets/index-DFipAgz4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B5ckVyJl.css">
+  </head>
+  <body class="opening">
+    <a class="skip" href="#list">Skip to the list of homes</a>
+    <header class="top" id="top">
+      <a class="mark" id="home" href="#stage" aria-label="Longlight, back to the building"
+        >Longlight</a
+      >
+      <nav id="nav" aria-label="Main">
+        <a href="#list">Homes</a>
+        <a href="#plots">Plots</a>
+        <a href="#developers">For developers</a>
+      </nav>
+      <button
+        type="button"
+        class="burger"
+        id="burger"
+        aria-expanded="false"
+        aria-controls="menu"
+        aria-label="Open menu"
+      >
+        <span></span><span></span>
+      </button>
+    </header>
+    <dialog class="menu" id="menu" aria-label="Menu">
+      <button type="button" class="burger open" id="shut" aria-label="Close menu">
+        <span></span><span></span>
+      </button>
+      <a href="#stage">The building</a>
+      <a href="#list">Homes</a>
+      <a href="#plots">Plots</a>
+      <a href="#developers">For developers</a>
+    </dialog>
+
+    <main>
+      <section class="stage" id="stage" data-view="sky" aria-label="The building">
+        <canvas
+          class="layer"
+          id="scene"
+          role="img"
+          aria-label="A twelve-floor tower among villas and fields. It can be turned all the way round."
+        ></canvas>
+        <video class="layer" id="film" muted playsinline aria-hidden="true" tabindex="-1"></video>
+        <svg class="marks" id="marks" aria-hidden="true"></svg>
+        <canvas
+          class="layer"
+          id="tour"
+          tabindex="0"
+          role="application"
+          aria-label="360 degree view. Drag, or use the arrow keys, to look around."
+          hidden
+        ></canvas>
+        <div class="labels" id="labels"></div>
+
+        <div class="intro" id="intro">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="film/drop-tall.webp" />
+            <img class="layer" id="sky" src="film/drop-wide.webp" alt="" fetchpriority="high" />
+          </picture>
+          <h1 class="name" id="name" aria-label="Longlight"></h1>
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="film/clouds-tall.webp" />
+            <img class="layer" id="clouds" src="film/clouds-wide.webp" alt="" />
+          </picture>
+          <button type="button" class="explore" id="explore"><span>Explore</span></button>
+        </div>
+        <button type="button" class="pass" id="pass" hidden>Skip</button>
+
+        <div class="rail" id="rail" role="group" aria-label="Open a floor"></div>
+        <div class="count" id="count" aria-hidden="true">
+          <span class="digits"><span class="reel" id="reel"></span></span>
+          <span class="about" id="about"></span>
+        </div>
+        <p class="hint" id="hint" aria-hidden="true"></p>
+        <span class="thumb" id="thumb" aria-hidden="true"></span>
+
+        <div class="light" id="light">
+          <button
+            type="button"
+            class="light-now"
+            id="light-now"
+            aria-expanded="false"
+            aria-controls="light-menu"
+          >
+            <span class="disc" aria-hidden="true"></span>
+            <span id="light-name">Choose your light</span>
+          </button>
+          <div class="light-menu" id="light-menu" hidden>
+            <div class="lights" id="lights" role="group" aria-label="Kind of light"></div>
+            <div class="season" id="season" role="group" aria-label="Month"></div>
+          </div>
+          <p class="found" id="found" role="status"></p>
+        </div>
+
+        <div class="floorbar" id="floorbar" hidden></div>
+        <div class="panel" id="panel" hidden></div>
+
+        <div class="walk" id="walk" hidden>
+          <div class="walk-top">
+            <button type="button" class="plain" id="leave">Back to the floor</button>
+            <div class="light-times" id="light-times" role="group" aria-label="Time of day"></div>
+          </div>
+          <div class="plan" id="plan"></div>
+          <div class="walk-foot">
+            <div class="rooms" id="rooms" role="group" aria-label="Rooms"></div>
+            <div class="walk-act">
+              <button type="button" class="plain" id="details">Details</button>
+              <button type="button" class="go" id="visit">Book a visit</button>
+            </div>
+          </div>
+        </div>
+        <p class="unseen" id="said" role="status"></p>
+      </section>
+
+      <section class="day" id="list" aria-label="All 48 homes through one day">
+        <div class="day-pin" id="day-pin">
+          <div class="day-words">
+            <h2>48 homes, one day of sun</h2>
+            <p class="day-clock" id="day-clock"></p>
+            <p class="day-said" id="day-said"></p>
+            <div class="chips" id="beds" role="group" aria-label="Bedrooms"></div>
+          </div>
+          <div class="facade">
+            <div class="arc" aria-hidden="true">
+              <svg id="arc" viewBox="0 0 400 100" preserveAspectRatio="none">
+                <path d="M0 100 Q200 -100 400 100" />
+              </svg>
+              <span class="sun" id="sun"></span>
+            </div>
+            <div id="floors"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="plots" id="plots" aria-label="Plots">
+        <div class="plots-pin">
+          <div class="land" id="land">
+            <picture>
+              <source media="(max-aspect-ratio: 4/5)" srcset="day/sky-tall.webp" />
+              <img class="layer" src="day/sky-wide.webp" alt="" loading="lazy" />
+            </picture>
+            <picture class="before">
+              <source media="(max-aspect-ratio: 4/5)" srcset="film/rise-tall.webp" />
+              <img class="layer" src="film/rise-wide.webp" alt="" loading="lazy" />
+            </picture>
+            <video
+              class="layer"
+              id="rise"
+              muted
+              playsinline
+              preload="none"
+              aria-hidden="true"
+              tabindex="-1"
+            ></video>
+            <div class="map" id="map"></div>
+          </div>
+          <div class="plot-card">
+            <h2>Or start with the ground</h2>
+            <p class="plot-lead">24 plots, each 14 by 20 metres. Choose one on the picture.</p>
+            <div id="plot" class="plot" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="developers" id="developers">
+        <div class="pitch">
+          <h2>Still sending a PDF?</h2>
+          <p>
+            Send one link instead. Buyers lift the tower open, walk through the home they like, and
+            your sales team knows which one before the first call.
+          </p>
+        </div>
+        <div class="compare">
+          <figure>
+            <figcaption>What a brochure brings back</figcaption>
+            <blockquote class="thin">Price please</blockquote>
+          </figure>
+          <figure>
+            <figcaption>What Longlight brings back</figcaption>
+            <blockquote id="sample"></blockquote>
+          </figure>
+        </div>
+        <div class="week">
+          <div>
+            <h3>This week's enquiries</h3>
+            <p class="note">Sample data, to show the view your team would get.</p>
+          </div>
+          <ul class="desk" id="desk"></ul>
+        </div>
+        <div class="offer">
+          <p>
+            <strong>Works now.</strong> The drop, turning the building, choosing by light, opening
+            all twelve floors, two homes to walk through, plots, and the enquiry message.
+          </p>
+          <p>
+            <strong>Added for your project.</strong> Your building and plans in 3D, prices, live
+            availability, location and travel times, and your registration number.
+          </p>
+          <div>
+            <a class="go" href="mailto:talk@pratul.dev?subject=A%20Longlight%20for%20our%20project"
+              >Ask about your project</a
+            >
+            <p class="note">talk@pratul.dev</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="night" id="night">
+        <div class="night-pin">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="day/tall/1030.webp" />
+            <img class="layer" src="day/wide/1030.webp" alt="" loading="lazy" />
+          </picture>
+          <picture class="lit" id="lit">
+            <source media="(max-aspect-ratio: 4/5)" srcset="day/tall/1095.webp" />
+            <img
+              class="layer"
+              src="day/wide/1095.webp"
+              alt="The township after sunset, with warm light in the windows"
+              loading="lazy"
+            />
+          </picture>
+          <div class="end">
+            <p>Somebody's evening is already here.</p>
+            <a class="go" href="#stage">Find yours</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p id="demo">
+        Concept project. Longlight isn't a real development, and its homes, prices and availability
+        are samples.
+      </p>
+      <p>
+        The pictures are 3D renders of an imagined place, lit by the real sun of 24 December in
+        Raipur. Sun hours ignore shade from other buildings and trees.
+      </p>
+      <p>
+        Some furniture and car models are by Wayfair and the Darmstadt Graphics Group, used under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> with new colours.
+      </p>
+      <p>Designed and built by <a href="https://pratul.dev">pratul.dev</a></p>
+    </footer>
+  </body>
+</html>
