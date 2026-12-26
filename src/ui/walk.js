@@ -262,8 +262,11 @@ export function startWalk(stage, still) {
     [place, hour] = [tour.rooms[0], ENTRY[Number(tour.home)]];
     view ??= createPanorama(canvas);
     if (!view) {
-      said.textContent = "This browser can't show the rooms in 3D.";
-      return choose({ inside: null });
+      choose({ inside: null });
+      const note = "This browser can't show the rooms in 3D. Try Chrome, Edge or Safari.";
+      said.textContent = note;
+      panel.querySelector(".walk-in")?.replaceWith(make("p", { text: note }));
+      return;
     }
     document.body.classList.add("within");
     panel.dataset.asked = "no";
